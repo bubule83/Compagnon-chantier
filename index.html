@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#23282b">
+<title>Compagnon chantier</title>
+<style>
+:root{--bal:#23282b;--bet:#e8eaeb;--card:#fff;--ink:#1b1f21;--mut:#5d676c;--jau:#f2c200;--rou:#c62828;--vert:#2e7d4f;--acier:#2f5d7c;--line:#c9cfd2}
+@media (prefers-color-scheme:dark){:root{--bet:#171b1d;--card:#23292c;--ink:#eef1f2;--mut:#a3adb2;--line:#3a4347}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bet);color:var(--ink);font:16px/1.4 "Arial Narrow","Roboto Condensed",system-ui,sans-serif;padding-bottom:120px}
+header{background:var(--bal);color:#fff;padding:14px 16px;border-bottom:6px solid var(--jau);display:flex;align-items:center;gap:10px}
+header svg{flex:none}header h1{font-size:22px;margin:0;letter-spacing:.3px}header small{display:block;color:#b9c2c6;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:700;margin:8px 0 4px}
+input,select,button{font:inherit;color:inherit}
+input,select{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
+select{margin-top:6px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{background:var(--bal);color:#fff;border:0;border-radius:5px;padding:12px 14px;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--acier)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+:focus-visible{outline:3px solid var(--jau);outline-offset:2px}
+.tabs{display:flex;gap:6px;margin:4px 0 12px}
+.tabs button{flex:1;font-size:14px;padding:11px 2px;border:1.5px solid var(--line);background:var(--card);border-radius:5px;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bal);color:#fff;border-color:var(--bal);box-shadow:inset 0 -4px 0 var(--jau)}
+.ctx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.pk{background:var(--jau);color:#1b1f21;font-weight:700;padding:4px 10px;border-radius:4px}
+.nom{font-size:20px;font-weight:700}
+.act{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.act:first-of-type{border-top:0}
+.ico{flex:none;width:46px;height:46px;border-radius:50%;background:var(--bet);display:grid;place-items:center;font-size:24px;border:2px solid var(--acier)}
+.act b{display:block}.act span{color:var(--mut);font-size:14px}
+.cnt{font-size:34px;font-weight:700}
+h2{font-size:17px;margin:0 0 8px}
+.tool{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;cursor:pointer}
+.tool:first-of-type{border-top:0}
+.chk{flex:none;width:28px;height:28px;border:2px solid var(--mut);border-radius:5px;display:grid;place-items:center;font-weight:700}
+.ok .chk{background:var(--vert);border-color:var(--vert);color:#fff}
+.miss .chk{background:var(--rou);border-color:var(--rou);color:#fff}
+.tool small{display:block;color:var(--mut)}
+.qty{display:flex;align-items:center;gap:8px;margin-left:auto}
+.qty button{width:38px;height:38px;border-radius:5px;border:1.5px solid var(--line);background:var(--card);font-size:20px;font-weight:700;cursor:pointer}
+.qty output{min-width:28px;text-align:center;font-weight:700;font-size:18px}
+.bar{height:8px;background:var(--bet);border-radius:4px;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:var(--vert)}
+ol.cada{padding-left:22px;margin:0}ol.cada li{padding:6px 0}
+.warn{color:var(--rou);font-weight:700}
+#sg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(92vw,420px);background:var(--rou);color:#fff;border:4px solid #fff;border-radius:60px;padding:14px;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 14px #0006;cursor:pointer;z-index:5}
+#alert{position:fixed;inset:0;background:var(--rou);color:#fff;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px}
+#alert.on{display:flex;animation:fl 1s steps(2) infinite}
+@keyframes fl{50%{background:#7f0f0f}}
+@media (prefers-reduced-motion:reduce){#alert.on{animation:none}}
+#alert h2{font-size:48px;margin:0}#alert p{font-size:20px;margin:0}
+#alert .btn{background:#fff;color:#7f0f0f;font-size:18px}
+#scan{display:none;margin-bottom:10px}#scan.on{display:block}
+video{width:100%;max-height:260px;background:#000;border-radius:5px}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--bal);color:#fff;padding:10px 16px;border-radius:5px;z-index:30;display:none;border-left:6px solid var(--jau)}
+.net{font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="6" width="36" height="4" fill="#f2c200"/><rect x="2" y="30" width="36" height="4" fill="#f2c200"/><g fill="#b9c2c6"><rect x="6" y="2" width="5" height="36"/><rect x="17" y="2" width="5" height="36"/><rect x="28" y="2" width="5" height="36"/></g></svg>
+  <div><h1>Compagnon chantier</h1><small id="netstat">Mode local</small></div>
+</header>
+<main>
+<section class="card" id="setup">
+  <label for="q">Rechercher un chantier</label>
+  <input id="q" type="search" placeholder="ex. bourreuse, graissage, toilette…" autocomplete="off">
+  <select id="ch" size="5" aria-label="Chantier"></select>
+  <div class="row">
+    <div><label for="pkd">PK début</label><input id="pkd" inputmode="decimal" placeholder="ex. 312,400"></div>
+    <div><label for="pkf">PK fin</label><input id="pkf" inputmode="decimal" placeholder="ex. 313,900"></div>
+  </div>
+  <p><button class="btn" id="go">Ouvrir le chantier</button></p>
+</section>
+
+<section id="work" hidden>
+  <div class="ctx"><span class="nom" id="cnom"></span><span class="pk" id="cpk"></span><button class="btn ghost" id="chg" style="margin-left:auto">Changer</button></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="eq" aria-selected="true">👷 Équipe</button>
+    <button role="tab" data-t="ou" aria-selected="false">🧰 Outillage</button>
+    <button role="tab" data-t="ca" aria-selected="false">📋 CADA</button>
+    <button role="tab" data-t="ba" aria-selected="false">🏷️ Matériel</button>
+  </div>
+  <div id="p-eq" class="card"></div>
+  <div id="p-ou" hidden>
+    <div class="card">
+      <div class="row"><button class="btn" id="mAv">Avant le chantier</button><button class="btn ghost" id="mAp">Après le chantier</button></div>
+      <div class="row" style="margin:10px 0 6px"><button class="btn alt" id="nfcBtn">📡 Scanner NFC</button><button class="btn alt" id="scanBtn">📷 Scanner QR</button></div>
+      <div id="scan"><video id="vid" playsinline muted></video>
+        <div class="row" style="margin-top:6px"><input id="man" placeholder="ou saisir le code (ex. PEL-01)"><button class="btn ghost" id="manOk" style="flex:none">Valider</button></div></div>
+      <div class="net" id="phaseInfo"></div>
+    </div>
+    <div class="card"><h2>Gros outillage <span id="gprog"></span></h2><div class="bar"><i id="gbar"></i></div><div id="gros"></div></div>
+    <div class="card"><h2>Petit matériel et consommables</h2><div id="petit"></div></div>
+  </div>
+  <div id="p-ca" class="card" hidden></div>
+  <div id="p-ba" hidden></div>
+</section>
+</main>
+
+<button id="sg" aria-label="Déclencher STOP and GO">
+  <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><polygon points="9,1 21,1 29,9 29,21 21,29 9,29 1,21 1,9" fill="#fff"/><text x="15" y="19" font-size="9" text-anchor="middle" font-weight="700" fill="#c62828">STOP</text></svg>
+  STOP &amp; GO
+</button>
+<div id="alert" role="alertdialog" aria-live="assertive">
+  <h2>⛔ STOP</h2><p id="aTxt"></p><p id="aMeta"></p>
+  <div class="row" style="width:min(90vw,400px)"><button class="btn" id="aOk">J'ai compris</button><button class="btn" id="aClr">Lever l'alerte</button></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ============ CONFIG ============
+   Pour que l'alerte atteigne des smartphones différents, renseigner l'adresse d'un relais WebSocket
+   (voir README). Laisser vide = alerte entre onglets du même appareil (démo). */
+const WS_URL = "";
+
+/* Adresse de l'application CADA professionnelle existante (lien web, ou lien d'application mobile). */
+const CADA_URL = "";
+
+/* ============ DONNÉES (à adapter) ============ */
+const GROS = {PEL:"Pelle",PIO:"Pioche",FOU:"Fourche à ballast",BAM:"Barre à mine",CLE:"Clé à tirefonds",NIV:"Niveau de voie",GRI:"Pistolet de graissage",CAL:"Calibre d'écartement",BRO:"Brouette",RAB:"Râteau à ballast"};
+const PETIT = {TF:"Tirefonds",PLA:"Plaquettes",CAR:"Cartouches de graisse",PEI:"Bombes de marquage",BOU:"Boulons d'éclisse",CLA:"Cales",SAC:"Sacs à déchets"};
+const E = {CC:["🧑‍✈️","Chef de chantier","Dirige, tient le CADA, déclenche le STOP & GO"],
+  PRO:["🛡️","Agent de protection","Surveille les circulations, donne l'alerte"],
+  VOI:["👷","Agent voies","Travaux manuels sur la voie"],
+  MAC:["🚜","Opérateur d'engin","Conduit la machine (bourreuse, régaleuse)"],
+  GRA:["🛢️","Agent graissage","Graisse les organes de l'appareil de voie"],
+  MAR:["🖌️","Agent marquage","Marque les repères sur la voie"],
+  MAG:["📦","Responsable outillage","Contrôle le matériel avant et après (QR code)"]};
+const CH = {
+ zone_boueuse:{nom:"Zone boueuse",gros:{PEL:3,PIO:2,FOU:3,BRO:2,RAB:2},petit:{SAC:10,CLA:20},act:[["CC",1],["PRO",1],["VOI",4],["MAG",1]],
+  cada:["Vérifier la protection de la zone et la liaison radio","Repérer les limites de la zone boueuse (PK début / fin)","Dégarnir le ballast souillé, évacuer en sacs","Reprofiler et contrôler le nivellement","Compter le matériel et lever la protection"]},
+ famille_a:{nom:"Famille A",gros:{CLE:2,PEL:2,FOU:2,CAL:1,NIV:1},petit:{TF:60,PLA:40},act:[["CC",1],["PRO",1],["VOI",3],["MAG",1]],
+  cada:["Contrôler la protection du chantier","Identifier les attaches à remplacer","Remplacer tirefonds et plaquettes","Contrôler l'écartement au calibre","Évacuer le matériel déposé"]},
+ famille_b:{nom:"Famille B",gros:{CLE:2,PIO:2,FOU:2,BAM:2,CAL:1,NIV:1},petit:{TF:80,PLA:60,CLA:20},act:[["CC",1],["PRO",2],["VOI",5],["MAG",1]],
+  cada:["Contrôler la protection du chantier","Délimiter la section à traiter","Déposer et remplacer les éléments défectueux","Contrôler écartement et nivellement","Remettre la voie en état et lever la protection"]},
+ toilette_hiver:{nom:"Toilette d'hiver",gros:{PEL:3,FOU:2,RAB:2,GRI:1,BRO:1},petit:{SAC:8,CAR:4,BOU:20},act:[["CC",1],["PRO",1],["VOI",4],["MAG",1]],
+  cada:["Contrôler la protection du chantier","Nettoyer les cœurs de voie et les drainages","Graisser les organes sensibles au gel","Vérifier les éclisses et boulons","Compter le matériel et lever la protection"]},
+ appareil_voie:{nom:"Appareil de voie",gros:{CLE:2,GRI:1,CAL:1,NIV:1,BAM:1,PEL:2},petit:{TF:40,BOU:30,CAR:3,PLA:30},act:[["CC",1],["PRO",2],["VOI",4],["GRA",1],["MAG",1]],
+  cada:["Contrôler la protection et la consignation de l'appareil","Contrôler les cotes (écartement, tracé)","Remplacer les pièces usées","Graisser et tester la manœuvre","Restituer l'appareil à l'exploitation"]},
+ graissage_ad:{nom:"Graissage AD",gros:{GRI:2,PEL:1},petit:{CAR:6,SAC:3},act:[["CC",1],["PRO",1],["GRA",2],["MAG",1]],
+  cada:["Contrôler la protection du chantier","Nettoyer les points de graissage","Graisser les glissières et organes de l'AD","Tester la manœuvre","Compter le matériel et lever la protection"]},
+ marquage_voies:{nom:"Marquage voies",gros:{NIV:1,CAL:1},petit:{PEI:12},act:[["CC",1],["PRO",1],["MAR",2],["MAG",1]],
+  cada:["Contrôler la protection du chantier","Relever les repères et PK","Marquer les points convenus","Contrôler le marquage","Compter le matériel et lever la protection"]},
+ bourreuse:{nom:"Bourreuse",gros:{PEL:2,FOU:2,NIV:1,CAL:1,RAB:2},petit:{CLA:10,SAC:4},act:[["CC",1],["PRO",2],["MAC",2],["VOI",3],["MAG",1]],
+  cada:["Contrôler la protection et la liaison avec le conducteur","Contrôler les dévers et le relevé de calage","Bourrage avec accompagnement au sol","Contrôler la géométrie après passage","Garer l'engin, compter le matériel, lever la protection"]}
+};
+
+/* ============ OUTILS ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S={ch:"",pkd:"",pkf:"",phase:"avant",gros:{},petit:{}};
+const KEY="compagnon_chantier_v1";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&CH[s.ch])S=s}catch(e){}};
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2200)}
+const pad=n=>String(n).padStart(2,"0");
+const grosList=()=>[...Object.entries(CH[S.ch].gros).flatMap(([k,n])=>Array.from({length:n},(_,i)=>k+"-"+pad(i+1))),...(S.extra||[])];
+
+/* ============ CHOIX DU CHANTIER ============ */
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function fill(){const q=norm($("#q").value);const sel=$("#ch");sel.innerHTML="";
+  Object.entries(CH).filter(([k,c])=>norm(c.nom).includes(q)).forEach(([k,c])=>sel.add(new Option(c.nom,k)));
+  if(sel.options.length)sel.selectedIndex=0}
+$("#q").oninput=fill;
+$("#go").onclick=()=>{const k=$("#ch").value;if(!k){toast("Choisir un chantier");return}
+  if(S.ch!==k){S={ch:k,pkd:"",pkf:"",phase:"avant",gros:{},petit:{}}}
+  S.pkd=$("#pkd").value.trim();S.pkf=$("#pkf").value.trim();save();open_()};
+$("#chg").onclick=()=>{stopScan();$("#work").hidden=true;$("#setup").hidden=false};
+
+function open_(){const c=CH[S.ch];$("#setup").hidden=true;$("#work").hidden=false;
+  $("#cnom").textContent=c.nom;
+  $("#cpk").textContent=S.pkd||S.pkf?"PK "+(S.pkd||"?")+" → "+(S.pkf||"?"):"PK non renseigné";
+  const tot=c.act.reduce((a,x)=>a+x[1],0);
+  $("#p-eq").innerHTML=`<div class="cnt">${tot} <small style="font-size:16px;font-weight:400">personnes nécessaires</small></div>`+
+   c.act.map(([k,n])=>`<div class="act"><div class="ico" aria-hidden="true">${E[k][0]}</div><div><b>${esc(E[k][1])} × ${n}</b><span>${esc(E[k][2])}</span></div></div>`).join("");
+  $("#p-ca").innerHTML=`<h2>CADA — ${esc(c.nom)}</h2>`+
+   (CADA_URL?`<p>Le CADA se remplit dans l'application professionnelle CADA.</p><p><a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="${esc(CADA_URL)}" target="_blank" rel="noopener">Ouvrir l'application CADA</a></p>`
+   :`<p class="warn">Adresse de l'application CADA non renseignée (constante CADA_URL dans index.html).</p>`)+
+   `<details><summary>Rappel des étapes du chantier</summary><ol class="cada">${c.cada.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`;
+  renderTools()}
+
+$$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["eq","ou","ca","ba"].forEach(t=>$("#p-"+t).hidden=t!==b.dataset.t)});
+
+/* ============ OUTILLAGE ============ */
+function setPhase(p){S.phase=p;save();renderTools()}
+$("#mAv").onclick=()=>setPhase("avant");$("#mAp").onclick=()=>setPhase("apres");
+function renderTools(){if(!S.ch)return;const c=CH[S.ch],av=S.phase==="avant";
+  $("#mAv").className="btn"+(av?"":" ghost");$("#mAp").className="btn"+(av?" ghost":"");
+  $("#phaseInfo").textContent=av?"Scanner chaque outil au départ du dépôt.":"Scanner chaque outil au retour. Les manquants apparaissent en rouge.";
+  const ids=grosList();let done=0;
+  $("#gros").innerHTML=ids.map(id=>{const g=S.gros[id]||{};const type=id.split("-")[0];
+    const ok=av?g.out:g.back;if(ok)done++;const miss=!av&&g.out&&!g.back;
+    return `<button class="tool ${ok?"ok":""} ${miss?"miss":""}" data-id="${id}"><span class="chk">${ok?"✓":miss?"!":""}</span><span>${esc(nomOutil(id))}<small>${id}${!av&&!g.out?" · non sorti":""}${miss?" · MANQUANT":""}</small></span></button>`}).join("");
+  $("#gprog").textContent=`(${done}/${ids.length})`;$("#gbar").style.width=(ids.length?done/ids.length*100:0)+"%";
+  $$("#gros .tool").forEach(b=>b.onclick=()=>toggleGros(b.dataset.id));
+  $("#petit").innerHTML=Object.entries(c.petit).map(([k,n])=>{const p=S.petit[k]||{out:0,back:0};const v=av?p.out:p.back;
+    const used=p.out-p.back;
+    return `<div class="tool" style="cursor:default"><span>${esc(PETIT[k])}<small>PM-${k} · prévu ${n}${!av&&p.out?` · consommé ${used>=0?used:0}`:""}${!av&&used<0?" · <b class='warn'>retour &gt; sortie</b>":""}</small></span>
+    <span class="qty"><button data-k="${k}" data-d="-1" aria-label="Retirer un">−</button><output>${v}</output><button data-k="${k}" data-d="1" aria-label="Ajouter un">+</button></span></div>`}).join("");
+  $$("#petit .qty button").forEach(b=>b.onclick=()=>addPetit(b.dataset.k,+b.dataset.d))}
+function toggleGros(id){const g=S.gros[id]=S.gros[id]||{};const f=S.phase==="avant"?"out":"back";g[f]=!g[f];save();renderTools()}
+function addPetit(k,d,mode){const p=S.petit[k]=S.petit[k]||{out:0,back:0};const f=S.phase==="avant"?"out":"back";p[f]=Math.max(0,p[f]+d);save();renderTools()}
+function handleCode(raw){const code=raw.trim().toUpperCase();if(!code)return false;
+  const rg=regGet(code);if(rg&&rg.cat==="gros"&&!grosList().includes(code)){S.extra=S.extra||[];S.extra.push(code);toast("Outil hors liste prévue : "+rg.nom)}
+  if(grosList().includes(code)){const g=S.gros[code]=S.gros[code]||{};const f=S.phase==="avant"?"out":"back";g[f]=true;save();renderTools();toast("✓ "+nomOutil(code)+" "+code);return true}
+  const m=code.match(/^PM-([A-Z]+)$/);if(m&&CH[S.ch].petit[m[1]]){const n=parseInt(prompt(PETIT[m[1]]+" — quantité ?","1"),10);if(n>0)addPetit(m[1],n);return true}
+  toast("Code inconnu pour ce chantier : "+code);return false}
+$("#manOk").onclick=()=>{if(handleCode($("#man").value))$("#man").value=""};
+$("#man").onkeydown=e=>{if(e.key==="Enter")$("#manOk").click()};
+
+/* Scan caméra (BarcodeDetector : Chrome/Android, Safari récent). Sinon saisie manuelle. */
+let stream=null,scanning=false;
+async function startScan(){$("#scan").classList.add("on");
+  if(!("BarcodeDetector" in window)){toast("Scan caméra non supporté : saisir le code");return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    const v=$("#vid");v.srcObject=stream;await v.play();const det=new BarcodeDetector({formats:["qr_code"]});scanning=true;let last="",t=0;
+    (async function loop(){if(!scanning)return;try{const r=await det.detect(v);
+      if(r[0]&&(r[0].rawValue!==last||Date.now()-t>2500)){last=r[0].rawValue;t=Date.now();handleCode(last)}}catch(e){}
+      requestAnimationFrame(loop)})()}
+  catch(e){toast("Caméra indisponible (HTTPS requis) : saisir le code")}}
+function stopScan(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("#scan").classList.remove("on")}
+$("#scanBtn").onclick=()=>$("#scan").classList.contains("on")?stopScan():startScan();
+
+/* ============ STOP & GO ============ */
+const BC="BroadcastChannel" in window?new BroadcastChannel("compagnon_chantier"):null;
+let ws=null;
+function connect(){if(!WS_URL){$("#netstat").textContent="Mode local (alerte limitée à cet appareil)";return}
+  ws=new WebSocket(WS_URL);
+  ws.onopen=()=>$("#netstat").textContent="Connecté au chantier";
+  ws.onclose=()=>{$("#netstat").textContent="Hors ligne — reconnexion…";setTimeout(connect,3000)};
+  ws.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(x){}}}
+function send(m){m.site=S.ch+"|"+S.pkd+"|"+S.pkf;if(BC)BC.postMessage(m);if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
+if(BC)BC.onmessage=e=>onMsg(e.data);
+let ac=null,beepT=null;
+function beep(on){clearInterval(beepT);if(!on)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  beepT=setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.35);if(navigator.vibrate)navigator.vibrate([300,150,300])},900)}catch(e){}}
+function onMsg(m){if(m.site!==S.ch+"|"+S.pkd+"|"+S.pkf)return;
+  if(m.type==="stop"){$("#aTxt").textContent="DANGER — Arrêt immédiat des travaux, dégagement de la voie";
+    $("#aMeta").textContent=`${CH[S.ch].nom} · PK ${S.pkd||"?"} → ${S.pkf||"?"} · ${new Date(m.t).toLocaleTimeString("fr-FR")}`;
+    $("#alert").classList.add("on");beep(true);$("#aOk").focus()}
+  if(m.type==="clear"){$("#alert").classList.remove("on");beep(false);toast("Alerte levée")}}
+$("#sg").onclick=()=>{if(!S.ch){toast("Ouvrir un chantier d'abord");return}
+  if(confirm("Déclencher STOP & GO ?\nTous les téléphones du chantier seront alertés.")){const m={type:"stop",t:Date.now()};send(m);onMsg(Object.assign({site:S.ch+"|"+S.pkd+"|"+S.pkf},m))}};
+$("#aOk").onclick=()=>{$("#alert").classList.remove("on");beep(false)};
+$("#aClr").onclick=()=>{send({type:"clear",t:Date.now()});$("#alert").classList.remove("on");beep(false)};
+
+/* ============ BASE MATÉRIEL + NFC ============ */
+const RKEY="compagnon_materiel_v1";
+let REG=[];try{REG=JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){}
+const saveReg=()=>{try{localStorage.setItem(RKEY,JSON.stringify(REG))}catch(e){}};
+function regGet(id){return REG.find(r=>r.id===id)}
+function nomOutil(id){const r=regGet(id);return r?r.nom:(GROS[id.split("-")[0]]||id)}
+const nfcOK="NDEFReader" in window;let nfcCtl=null;
+async function nfcStart(onCode){
+  if(!nfcOK){toast("NFC non supporté : utiliser Chrome sur Android");return false}
+  try{const rd=new NDEFReader();nfcCtl=new AbortController();await rd.scan({signal:nfcCtl.signal});
+    rd.onreading=e=>{for(const r of e.message.records){if(r.recordType==="text"){onCode(new TextDecoder(r.encoding||"utf-8").decode(r.data));return}}toast("Étiquette vide ou illisible")};
+    rd.onreadingerror=()=>toast("Lecture impossible, réessayer");return true}
+  catch(e){nfcCtl=null;toast("NFC refusé ou désactivé dans les réglages du téléphone");return false}}
+function nfcStop(){if(nfcCtl)nfcCtl.abort();nfcCtl=null;$("#nfcBtn").textContent="📡 Scanner NFC"}
+async function nfcWrite(code){
+  if(!nfcOK){toast("NFC non supporté : utiliser Chrome sur Android");return false}
+  nfcStop();
+  try{toast("Approcher l'étiquette du téléphone…");
+    await new NDEFReader().write({records:[{recordType:"text",data:code}]},{overwrite:true});
+    toast("✓ Étiquette écrite : "+code);if(navigator.vibrate)navigator.vibrate(120);return true}
+  catch(e){toast("Écriture échouée ("+e.name+")");return false}}
+$("#nfcBtn").onclick=async()=>{if(nfcCtl){nfcStop();return}
+  if(await nfcStart(t=>{handleCode(t);if(navigator.vibrate)navigator.vibrate(80)})){$("#nfcBtn").textContent="⏹ Arrêter NFC";toast("Approcher le téléphone d'une étiquette")}};
+
+function makeCode(nom,cat){const n=norm(nom).trim();
+  const known=Object.entries(cat==="petit"?PETIT:GROS).find(([k,v])=>norm(v)===n);
+  const pre=known?known[0]:(n.replace(/[^a-z]/g,"").toUpperCase()+"XXX").slice(0,3);
+  if(cat==="petit")return "PM-"+pre;
+  let i=1;while(regGet(pre+"-"+pad(i)))i++;return pre+"-"+pad(i)}
+async function addItem(write){const nom=$("#bn").value.trim(),cat=$("#bc").value;
+  if(!nom){toast("Saisir le nom du matériel");return}
+  const id=makeCode(nom,cat);
+  if(!regGet(id)){REG.push({id,nom,cat});saveReg()}
+  if(write)await nfcWrite(id);
+  renderBase();renderTools()}
+function renderBase(){
+  $("#p-ba").innerHTML=`<div class="card"><h2>Ajouter un matériel</h2>
+  <label for="bn">Nom</label><input id="bn" list="bl" placeholder="ex. Pioche, Dancomètre…" autocomplete="off"><datalist id="bl">${[...Object.values(GROS),...Object.values(PETIT)].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+  <label for="bc">Catégorie</label><select id="bc" size="1"><option value="gros">Gros outillage (suivi à l'unité)</option><option value="petit">Petit matériel (consommable, par quantité)</option></select>
+  <div class="row" style="margin-top:10px"><button class="btn" id="bAdd">Ajouter</button><button class="btn alt" id="bAddW">Ajouter + écrire NFC</button></div>
+  <p class="net">${nfcOK?"NFC disponible sur ce téléphone.":"NFC indisponible ici : il faut Chrome sur Android. Sur iPhone, utiliser les QR codes."}</p></div>
+  <div class="card"><h2>Base du matériel (${REG.length})</h2>${REG.length?REG.map(r=>`<div class="tool" style="cursor:default"><span>${esc(r.nom)}<small>${esc(r.id)} · ${r.cat==="petit"?"petit matériel":"gros outillage"}</small></span><span class="qty"><button data-w="${esc(r.id)}" style="width:auto;padding:0 10px;font-size:14px">Écrire NFC</button><button data-x="${esc(r.id)}" aria-label="Supprimer ${esc(r.nom)}">🗑</button></span></div>`).join(""):"<p class='net'>Aucun matériel pour l'instant. Ajoutez le premier ci-dessus.</p>"}
+  <div class="row" style="margin-top:10px"><button class="btn ghost" id="bExp">Exporter</button><button class="btn ghost" id="bImp">Importer</button></div><input type="file" id="bFile" accept=".json,application/json" hidden></div>`;
+  $("#bAdd").onclick=()=>addItem(false);$("#bAddW").onclick=()=>addItem(true);
+  $("#bExp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(REG,null,1)],{type:"application/json"}));a.download="materiel.json";a.click()};
+  $("#bImp").onclick=()=>$("#bFile").click();
+  $("#bFile").onchange=async e=>{try{const arr=JSON.parse(await e.target.files[0].text());
+    arr.filter(r=>r&&r.id&&r.nom&&(r.cat==="gros"||r.cat==="petit")).forEach(r=>{if(!regGet(r.id))REG.push({id:String(r.id).toUpperCase(),nom:String(r.nom),cat:r.cat})});
+    saveReg();renderBase();renderTools();toast("Base importée")}catch(x){toast("Fichier invalide")}};
+  $("#p-ba").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.w)await nfcWrite(b.dataset.w);
+    if(b.dataset.x&&confirm("Supprimer ce matériel de la base ?")){REG=REG.filter(r=>r.id!==b.dataset.x);saveReg();renderBase();renderTools()}}}
+
+/* ============ DÉMARRAGE ============ */
+renderBase();
+load();fill();connect();
+if(S.ch){$("#pkd").value=S.pkd;$("#pkf").value=S.pkf;open_()}
+</script>
+</body>
+</html>
